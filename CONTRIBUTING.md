@@ -16,6 +16,11 @@ Include meaningful regression tests for storage/identity/path changes. Use tempo
 directories and synthetic records. Never require a real API key, live conversation
 or writable agent installation for the default test suite.
 
+The transfer layer rejects symbolic links in local paths, including temporary
+directories. CI sets `TMPDIR` to the runner-owned directory because macOS's default
+temporary path traverses the `/var` symbolic link. For local macOS tests, set
+`TMPDIR` to an existing physical directory without symlink ancestors.
+
 New adapter contributions follow `docs/adapters/README.md`. Distinguish supported
 versions from planned ones, and archive completeness from native resume support.
 
