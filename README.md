@@ -1,75 +1,88 @@
 # AgentRecordBridge
 
-[简体中文](README.zh-CN.md)
+**简体中文** | [English](README.en.md)
 
-A local desktop tool for moving selected agent conversations and their files between
-computers and agents. Built with **.NET 8 and Avalonia** for **Visual Studio 2022**.
+在 **Codex 与 WorkBuddy** 之间迁移选定的工作记录、思考摘要、工具历史和文件。
+支持离线导出：在家打包，拷到公司，再导入到目标软件。
 
-**Status: experimental Codex and WorkBuddy browsing and offline transfer.** Startup automatically scans
-Codex; selecting WorkBuddy automatically scans that source. Search, message/tool
-previews and file-reference status are available. Codex also supports archives and
-Zstandard-compressed sessions. dsh remains a skeleton adapter. `.agentpack` export/import
-and both same-agent and cross-agent writes are implemented. Codex checks its installed
-app-server connection and verifies imported history through native reads. WorkBuddy uses
-schema compatibility checks. Both report versions without an exact-version whitelist;
-WorkBuddy native reads were verified on Windows 5.11.3. Continued
-model execution and the full desktop experience are not certified. See [transfer details](docs/transfer.md).
+[下载 Windows x64 预览版](https://github.com/whx/AgentRecordBridge/releases/tag/v0.1.0) · [操作说明](docs/transfer.md) · [发布记录](https://github.com/whx/AgentRecordBridge/releases)
 
-No directory selection or account login is needed for the default workflow. The
-reader uses `CODEX_HOME` when set, otherwise the current user's `.codex` folder.
-Advanced settings allow an explicit override. Refresh picks up new history; the
-reader does not watch continuously. See [Codex format and limits](docs/adapters/codex.md).
-Multiple rollout segments with the same session ID count as one conversation.
-The preview identifies missing prefixes; export reconstructs located history chains using frozen byte boundaries.
-Reasoning summaries and tool details are collapsed by default; click a header to
-expand them. User messages and assistant replies stay visible. Loading more entries
-preserves expansion state. Missing reasoning summaries are identified explicitly.
+## 运行截图
 
-WorkBuddy uses the current user's `.workbuddy`, combining SQLite session metadata
-with JSONL bodies. Deleted sessions and nested subagent logs are excluded; commands
-and matching results share a collapsible entry. Missing/unreadable indices trigger
-an explicit file-only fallback. See [WorkBuddy format and limits](docs/adapters/workbuddy.md).
+![AgentRecordBridge 运行界面：会话列表、消息预览与折叠的思考和工具记录](docs/images/app-preview.zh-CN.png)
 
-## Transfer workflow
+实际 Avalonia 界面，使用人工编写的演示记录渲染；图中不含真实聊天记录或个人文件。
 
-1. Select conversations and files on the source computer.
-2. Export a self-contained `.agentpack` containing available selected file bytes,
-   conversation history and their relationships.
-3. Copy the package to another computer.
-4. Select a target agent and workspace, review the plan, and import as a new record.
+## 当前能力
 
-The importing computer does not need the source agent. No separate WorkBuddy import
-wizard is necessary; restart WorkBuddy after writing to refresh its list. Both targets
-preserve display reasoning summaries as native reasoning items and tools as terminal native
-history cards containing the original display text, without replaying commands or inferring
-missing arguments/status. Original records remain archived. Files are
-current snapshots restored under a new folder, not a reconstructed runnable project.
-Archive completeness, target presentation and continuation are separate outcomes.
+**当前阶段：Codex、WorkBuddy 本地浏览与离线迁移试用。** 启动后自动扫描 Codex，
+点击左侧 WorkBuddy 会自动切换并扫描，无需选择目录。支持搜索、消息与工具记录预览，
+以及文件引用状态；Codex 另支持归档筛选。dsh 暂为适配器骨架。
+已接通 `.agentpack` 导入导出，以及 Codex↔WorkBuddy、各自同平台导入。目标写入仍为实验性，
+Codex 检查本机 app-server 连接并在写入后核验原生历史；WorkBuddy 按目标数据结构判断兼容性。
+两者都不限制精确版本号，版本信息仅用于提示。
+WorkBuddy `5.11.3` 已通过 Windows 原生读取验证，其他版本会提示验证状态。
+未验证发送新消息后的续聊行为。详见[操作说明与限制](docs/transfer.md)。
 
-## Download
+## 下载运行
 
-Get the Windows x64 portable ZIP from [GitHub Releases](https://github.com/whx/AgentRecordBridge/releases).
-Extract the complete archive and run `AgentRecordBridge.Desktop.exe`. The package
-includes the .NET runtime. The first release, `v0.1.0`, is a prerelease.
-See [cloud builds and release steps](docs/releasing.md).
+在 [GitHub Releases](https://github.com/whx/AgentRecordBridge/releases) 下载 Windows x64 ZIP，
+完整解压后运行 `AgentRecordBridge.Desktop.exe`，无需安装 .NET 或 Visual Studio。
+首版 `v0.1.0` 标记为预发布。构建和发布均在 GitHub Actions 上完成，详见[发布流程](docs/releasing.md)。
 
-## Run locally
+## 试用本机记录
 
-Open `AgentRecordBridge.sln` with Visual Studio 2022 **17.10 or newer**, with the
-**.NET desktop development** workload and the SDK selected by `global.json`
-(8.0.302 baseline). Set `AgentRecordBridge.Desktop` as the startup project and press F5.
-The classic `.sln` format is intentional; the repository no longer uses `.slnx`.
+1. 启动应用，等待自动扫描，无需选择目录或登录账号。
+2. 左侧选择 Codex 或 WorkBuddy，再选择会话；搜索框可按标题、目录或会话 ID 筛选。
+3. 右侧切换“消息与工具”和“文件引用”。点击“刷新”读取所选来源的新变化。
 
-Install the .NET SDK selected by `global.json`, then run from the repository root:
+消息预览中的思考摘要、命令执行和工具结果默认折叠，点击标题展开；用户消息和
+AI 回复直接显示。加载更多消息会保留已有条目的展开状态。思考只展示记录中保存的
+摘要，没有摘要时会显示说明。
+
+Codex 默认优先使用 `CODEX_HOME`，否则使用当前用户的 `.codex` 目录。仅在数据位于别处时，
+展开“高级：数据目录”修改路径并刷新。默认包含归档，长列表和消息分批展示。
+同时识别 `.jsonl` 和 `.jsonl.zst` 压缩记录，同一会话的多个片段合并计数。
+列表显示“已显示 / 总数”，超过 50 条可继续加载。分段会话目前预览最新片段，
+尚未拼接更早的历史链，界面会明确提示。
+界面说明损坏行、预览截断及暂不支持的事件；文件存在只代表当前磁盘状态，
+不表示已经提取附件或保存历史版本。详见 [Codex 格式与验证说明](docs/adapters/codex.md)。
+
+WorkBuddy 优先读取 `WORKBUDDY_CONFIG_DIR`、`CODEBUDDY_CONFIG_DIR`，否则读取当前用户的 `.workbuddy`，结合 SQLite 标题索引和 JSONL 正文，
+排除索引中已删除的记录和嵌套子任务日志。命令和对应结果合并折叠，文件引用包含图片、
+产物和文件变更。索引暂不可读时会回退到正文扫描并提示。详见 [WorkBuddy 格式与验证说明](docs/adapters/workbuddy.md)。
+
+## 主要使用场景
+
+1. 勾选会话，点击“导出所选记录”。没有勾选时导出当前预览的会话。
+2. 核对文件清单，取消不需要的文件，然后保存 `.agentpack`。
+3. 将包复制到另一台电脑，点击“打开迁移包”。
+4. 选择目标软件和恢复目录，点击“开始导入”。WorkBuddy 导入后重启刷新列表，**无需再操作其内置导入功能**。
+
+导出时不必确定目标 Agent，导入电脑也不必安装来源 Agent。目标 WorkBuddy 需已有登录账户和本地会话。
+
+迁移包保存原始记录、完整读取所得的标准消息和勾选文件字节。导出不受预览页 2000 条上限影响，
+会按冻结字节边界展开可定位的 Codex 历史链；无法完整读取则停止导出。文件是导出时的磁盘快照，
+缺失文件明确列出。导入 Codex 或 WorkBuddy 时，思考摘要保留为原生思考项，
+工具记录保留为已结束的原生历史工具卡片，不额外生成普通助手消息，也不重跑历史命令。
+以后新增适配器也必须满足这一约束，未验证原生支持时会在写入前阻止导入。
+文件放在新目录 `files/`，原始记录保存在 `archive/`。
+工程结构、运行环境、登录信息与工具状态不自动恢复。
+
+## 构建与运行
+
+使用 **Visual Studio 2022 17.10 或更新版本**，安装“.NET 桌面开发”工作负载和
+`global.json` 指定的 SDK（基线 8.0.302）。打开仓库根目录的 **`AgentRecordBridge.sln`**，
+将 `AgentRecordBridge.Desktop` 设为启动项目，再按 F5。项目已改用传统 `.sln`，不再使用 `.slnx`。
+
+使用 `global.json` 指定的 .NET SDK，在仓库根目录执行：
 
 ```sh
-dotnet restore AgentRecordBridge.sln
 dotnet test AgentRecordBridge.sln --configuration Release
 dotnet run --project src/AgentRecordBridge.Desktop
 ```
 
-On Windows, an optional project-local SDK can be installed without changing the
-system SDK. `.tools/` is ignored by Git:
+Windows 可以使用独立 SDK，不影响系统已安装的版本：
 
 ```powershell
 pwsh -File eng/bootstrap.ps1
@@ -77,38 +90,25 @@ pwsh -File eng/build.ps1 -Task Test -Configuration Release
 pwsh -File eng/build.ps1 -Task Run
 ```
 
-`eng/build.ps1` prefers a compatible system SDK and falls back to the local SDK;
-an old local installation cannot override `global.json`. Visual Studio needs a
-system SDK; installing into `.tools/` alone does not configure the IDE.
+`eng/build.ps1` 优先使用满足 `global.json` 的系统 SDK，再尝试 `.tools/dotnet/`。
+旧的本地 SDK 不会覆盖版本约束。Visual Studio 需要系统安装的 SDK；仅运行 bootstrap
+安装到 `.tools/` 不等于配置好 IDE。
+首次运行需要从 NuGet 还原依赖。首发目标为 Windows x64。
 
-The .NET 8 target is an explicit VS2022 compatibility choice. It reached end of
-support on November 10, 2026; the first prerelease retains this baseline pending a runtime upgrade.
-See [the compatibility decision](docs/adr/0002-vs2022-compatibility.md).
+当前选择 .NET 8 是为了兼容 VS2022。它已于 2026 年 11 月 10 日结束官方支持，
+首个预览版保留这一基线，后续需要升级运行时，详见[兼容性决策](docs/adr/0002-vs2022-compatibility.md)。
 
-The first desktop release targets Windows x64. The CI definition also checks the
-source on Linux and macOS; this does not certify native agent compatibility there.
+## 文档
 
-## Architecture
+- [完整设计方案](docs/architecture/design.zh-CN.md)
+- [项目边界与依赖关系](docs/architecture/README.md)
+- [新增 Agent 指南](docs/adapters/README.md)
+- [兼容矩阵](docs/compatibility.md)
+- [开发步骤](docs/roadmap.md)
+- [迁移包 v1 协议](docs/formats/agentpack-v1/README.md)
 
-Ten production projects separate the UI, model, contracts, orchestration, package
-format, infrastructure, shared reader utilities and three adapters. Concrete adapters are registered only
-in the desktop composition root. New agents implement the same contracts rather
-than adding converters for every pair of agents.
+## 开源与贡献
 
-- [Architecture and dependency rules](docs/architecture/README.md)
-- [Full design in Chinese](docs/architecture/design.zh-CN.md)
-- [Adapter contribution guide](docs/adapters/README.md)
-- [Compatibility matrix](docs/compatibility.md)
-- [Implementation milestones](docs/roadmap.md)
-- [Draft bundle format](docs/formats/agentpack-v1/README.md)
-
-## Contributing
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md). Use synthetic fixtures; do not commit real
-agent history, credentials or workspace data. Automated tests use synthetic stores.
-The desktop reads Codex history without modifying it. [Security policy](SECURITY.md).
-
-## License
-
-Licensed under the [MIT License](LICENSE). Third-party dependency references are listed in
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+项目采用 [MIT 开源许可证](LICENSE)，欢迎按[贡献指南](CONTRIBUTING.md)参与开发。
+第三方依赖见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+仓库包含问题与 PR 模板及 CI 定义；原生桌面呈现与续聊尚未完成完整认证。

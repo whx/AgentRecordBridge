@@ -29,7 +29,7 @@ try {
     }
     $assemblyVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $stage 'AgentRecordBridge.Desktop.dll')).ProductVersion
     if (($assemblyVersion -split '\+')[0] -ne $version) { throw 'Published version does not match the release.' }
-    Copy-Item -LiteralPath LICENSE, README.md, README.zh-CN.md, THIRD-PARTY-NOTICES.md -Destination $stage
+    Copy-Item -LiteralPath LICENSE, README.md, README.en.md, README.zh-CN.md, THIRD-PARTY-NOTICES.md -Destination $stage
     Copy-Item -LiteralPath docs -Destination $stage -Recurse
     Copy-Item -LiteralPath eng/portable-readme.txt -Destination (Join-Path $stage 'README.txt')
     $licenses = Join-Path $stage 'licenses'
