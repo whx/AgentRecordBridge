@@ -18,6 +18,7 @@
     <ProjectReference Include="../AgentRecordBridge.Infrastructure/AgentRecordBridge.Infrastructure.csproj" />
     <ProjectReference Include="../AgentRecordBridge.Adapters.Codex/AgentRecordBridge.Adapters.Codex.csproj" />
     <ProjectReference Include="../AgentRecordBridge.Adapters.WorkBuddy/AgentRecordBridge.Adapters.WorkBuddy.csproj" />
+    <ProjectReference Include="../AgentRecordBridge.Adapters.Antigravity/AgentRecordBridge.Adapters.Antigravity.csproj" />
     <ProjectReference Include="../AgentRecordBridge.Adapters.Dsh/AgentRecordBridge.Adapters.Dsh.csproj" />
   </ItemGroup>
 </Project>

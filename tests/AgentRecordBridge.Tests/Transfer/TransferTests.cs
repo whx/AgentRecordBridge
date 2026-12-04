@@ -5,6 +5,9 @@ using AgentRecordBridge.Abstractions.Agents;
 using AgentRecordBridge.Abstractions.Records;
 using AgentRecordBridge.Adapters.Codex;
 using AgentRecordBridge.Adapters.WorkBuddy;
+using AgentRecordBridge.Adapters.Antigravity;
+using AgentRecordBridge.Adapters.Dsh;
+using AgentRecordBridge.Tests.Adapters;
 using AgentRecordBridge.Application.Transfer;
 using AgentRecordBridge.Domain.Records;
 using AgentRecordBridge.Domain.Transfer;
@@ -22,12 +25,25 @@ public sealed class TransferTests
     [InlineData("workbuddy", "codex")]
     [InlineData("codex", "codex")]
     [InlineData("workbuddy", "workbuddy")]
+    [InlineData("antigravity", "codex")]
+    [InlineData("antigravity", "workbuddy")]
+    [InlineData("codex", "antigravity")]
+    [InlineData("workbuddy", "antigravity")]
+    [InlineData("antigravity", "antigravity")]
+    [InlineData("dsh", "codex")]
+    [InlineData("dsh", "workbuddy")]
+    [InlineData("dsh", "antigravity")]
+    [InlineData("codex", "dsh")]
+    [InlineData("workbuddy", "dsh")]
+    [InlineData("antigravity", "dsh")]
+    [InlineData("dsh", "dsh")]
     public async Task Selected_record_round_trips_with_assets_and_new_identity(string sourceAgent, string targetAgent)
     {
         using var fixture = new Fixture();
         var source = await fixture.Source(sourceAgent);
         var target = fixture.Directory("target");
         if (targetAgent == "workbuddy") fixture.Database(target);
+        if (targetAgent == "antigravity") SyntheticAntigravity.CreateIndex(target);
         var originalBytes = File.ReadAllBytes(Path.Combine(source.Locator.SourceRoot, source.Locator.RelativePath));
         using var prepared = await fixture.Service.PrepareAsync([source], null, CancellationToken.None);
         var destination = fixture.Path("export.agentpack");
@@ -48,7 +64,7 @@ public sealed class TransferTests
         var filesRestored = System.IO.Directory.GetFiles(System.IO.Path.Combine(receipt.Workspace, "files"));
         Assert.Contains(filesRestored, f => File.ReadAllText(f) == "synthetic attachment bytes");
         Assert.True(File.Exists(System.IO.Path.Combine(receipt.Workspace, "archive", "record.json")));
-        var reader = targetAgent == "codex" ? (AgentRecordBridge.Abstractions.Records.IAgentRecordReader)fixture.Codex : fixture.WorkBuddy;
+        IAgentRecordReader reader = targetAgent switch { "codex" => fixture.Codex, "workbuddy" => fixture.WorkBuddy, "dsh" => fixture.Dsh, _ => fixture.Antigravity };
         var imported = Assert.Single((await reader.ScanAsync(target, false, CancellationToken.None)).Records);
         var preview = await reader.ReadAsync(imported.Locator, CancellationToken.None);
         Assert.Contains(preview.Entries, e => e.Text.Contains("synthetic answer"));
@@ -67,6 +83,9 @@ public sealed class TransferTests
         Assert.Equal(receipt.NativeId, again.NativeId);
         Assert.Contains("跳过", again.Message);
         Assert.Single((await reader.ScanAsync(target, false, CancellationToken.None)).Records);
+        using var recaptured = await fixture.Service.PrepareAsync([imported], null, default);
+        Assert.Equal(preview.Entries.Where(e => e.Kind is RecordEntryKind.Reasoning or RecordEntryKind.Tool).Select(e => (e.Kind, e.Label, e.Text)),
+            recaptured.Records[0].Entries.Where(e => e.Kind is RecordEntryKind.Reasoning or RecordEntryKind.Tool).Select(e => (e.Kind, e.Label, e.Text)));
         if (targetAgent == "workbuddy")
         {
             using var db = Fixture.OpenDb(target);
@@ -782,6 +801,70 @@ public sealed class TransferTests
         Assert.Contains("跳过", again.Message);
     }
 
+    [Theory]
+    [InlineData("codex", "")]
+    [InlineData("workbuddy", "")]
+    [InlineData("antigravity", "")]
+    [InlineData("dsh", "")]
+    [InlineData("codex", " \r\n\t ")]
+    [InlineData("workbuddy", " \r\n\t ")]
+    [InlineData("antigravity", " \r\n\t ")]
+    [InlineData("dsh", " \r\n\t ")]
+    public async Task Old_dsh_packages_omit_empty_reasoning_preserving_history_archives_and_failed_receipts(string targetAgent, string empty)
+    {
+        using var fixture = new Fixture();
+        var source = await fixture.Source("dsh");
+        using var capture = await fixture.Service.PrepareAsync([source], null, default);
+        var entries = capture.Records[0].Entries.ToList();
+        entries.Insert(entries.Count - 1, new("empty-reasoning", RecordEntryKind.Reasoning, null, "思考摘要", empty, 99));
+        var oldCapture = capture.Records[0] with { Entries = entries };
+        var path = fixture.Path("old-dsh.agentpack");
+        await AgentPackage.WriteAsync([oldCapture], new HashSet<string>(), path, null, default);
+        var originalPackageBytes = File.ReadAllBytes(path);
+        using var package = await AgentPackage.OpenAsync(path, default);
+        var target = fixture.Directory("target");
+        if (targetAgent == "workbuddy") fixture.Database(target);
+        if (targetAgent == "antigravity") SyntheticAntigravity.CreateIndex(target);
+        IRecordTransferAdapter adapter = targetAgent switch {
+            "codex" => fixture.Codex, "workbuddy" => fixture.WorkBuddy, "dsh" => fixture.Dsh, _ => fixture.Antigravity };
+        var restore = fixture.Directory("restored");
+        string? failedWorkspace = null;
+        Dictionary<string, byte[]> failedFiles = [];
+        if (targetAgent == "workbuddy")
+        {
+            // No source adapter reproduces the old conversion and its exact read-back failure.
+            var oldService = new RecordTransferService([fixture.WorkBuddy]);
+            var error = await Assert.ThrowsAsync<IOException>(() => oldService.ImportAsync(package, targetAgent, target, restore, null, default));
+            Assert.Contains("类型或正文不匹配", error.Message);
+            failedWorkspace = Assert.Single(System.IO.Directory.GetDirectories(restore));
+            failedFiles = System.IO.Directory.GetFiles(failedWorkspace, "*", SearchOption.AllDirectories)
+                .ToDictionary(f => f, File.ReadAllBytes);
+            Assert.Empty((await adapter.ScanAsync(target, false, default)).Records);
+        }
+        var receipt = Assert.Single(await fixture.Service.ImportAsync(package, targetAgent, target, restore, null, default));
+        Assert.Equal("complete", receipt.State);
+        Assert.NotEqual(failedWorkspace, receipt.Workspace);
+        foreach (var file in failedFiles) Assert.Equal(file.Value, File.ReadAllBytes(file.Key));
+        var imported = Assert.Single((await adapter.ScanAsync(target, false, default)).Records);
+        var preview = await adapter.ReadAsync(imported.Locator, default);
+        // The first entry is the migration context; every actual history item retains its order/type/body.
+        Assert.Equal(capture.Records[0].Entries.Select(e => (e.Kind, e.Text)), preview.Entries.Skip(1).Select(e => (e.Kind, e.Text)));
+        Assert.Single(preview.Entries, e => e.Kind == RecordEntryKind.Reasoning);
+        Assert.Single(preview.Entries, e => e.Kind == RecordEntryKind.Tool);
+        Assert.Equal(AgentPackage.SerializeRecord(package.Records[0]),
+            File.ReadAllBytes(System.IO.Path.Combine(receipt.Workspace, "archive", "record.json")));
+        var raw = Assert.Single(package.Records[0].Sources);
+        Assert.Equal(File.ReadAllBytes(package.BlobPath(raw.Blob)),
+            File.ReadAllBytes(System.IO.Path.Combine(receipt.Workspace, "archive", "0001_" + raw.Name)));
+        Assert.Equal(originalPackageBytes, File.ReadAllBytes(path));
+        var again = Assert.Single(await fixture.Service.ImportAsync(package, targetAgent, target, restore, null, default));
+        Assert.Equal(receipt.NativeId, again.NativeId);
+        Assert.Contains("跳过", again.Message);
+        Assert.Single((await adapter.ScanAsync(target, false, default)).Records);
+        using var reexport = await fixture.Service.PrepareAsync([imported], null, default);
+        Assert.Equal(preview.Entries.Select(e => (e.Kind, e.Text)), reexport.Records[0].Entries.Select(e => (e.Kind, e.Text)));
+    }
+
     // Reproduce old conversion revisions in synthetic fixtures; capability overrides exercise the import gate.
     private sealed class LegacyAdapter(IRecordTransferAdapter current, string revision, NativeHistorySupport? support = null) : IRecordTransferAdapter
     {
@@ -844,12 +927,14 @@ public sealed class TransferTests
         public NativeStub Native { get; } = new();
         public CodexAdapter Codex { get; }
         public WorkBuddyAdapter WorkBuddy { get; } = new(new WorkBuddyVersionStub());
+        public AntigravityAdapter Antigravity { get; } = new(new SyntheticAntigravity());
+        public DshAdapter Dsh { get; } = new(new SyntheticDshInstallation());
         public RecordTransferService Service { get; }
         public Fixture()
         {
             System.IO.Directory.CreateDirectory(Root);
             Codex = new(Native);
-            Service = new(new IAgentAdapter[] { Codex, WorkBuddy });
+            Service = new(new IAgentAdapter[] { Codex, WorkBuddy, Antigravity, Dsh });
         }
         public string Path(string relative) => System.IO.Path.Combine(Root, relative);
         public string Directory(string relative) { var path = Path(relative); System.IO.Directory.CreateDirectory(path); return path; }
@@ -866,6 +951,15 @@ public sealed class TransferTests
             var missing = Path("workspace/deleted.txt");
             var text = $"synthetic question [attachment](<{file}>) [deleted](<{missing}>)";
             var id = Guid.NewGuid().ToString();
+            if (agent is "antigravity" or "dsh")
+            {
+                if (agent == "antigravity") SyntheticAntigravity.CreateIndex(root);
+                var request = SyntheticAntigravity.Request(root);
+                request = request with { Workspace = cwd, Entries = request.Entries.Select(e => e.Kind == RecordEntryKind.User ? e with { Text = text } : e).ToArray() };
+                IRecordTransferAdapter adapter = agent == "dsh" ? Dsh : Antigravity;
+                await adapter.ImportAsync(request, default);
+                return Assert.Single((await adapter.ScanAsync(root, false, default)).Records);
+            }
             if (agent == "codex")
             {
                 Write("codex/sessions/rollout-" + id + ".jsonl",

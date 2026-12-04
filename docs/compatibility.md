@@ -1,6 +1,6 @@
 # Compatibility
 
-Codex and WorkBuddy browsing and transfer are experimental. Native history reading
+Codex, WorkBuddy, Antigravity and dsh support browsing and transfer. Native history reading
 has been checked for the versions below; full desktop migration and continuation
 have not been certified.
 
@@ -14,9 +14,9 @@ for the runtime support limitation and the IDE verification requirements.
 Verified on Windows x64, 2026-12-04:
 
 - Visual Studio 2022 17.10's own MSBuild 17.10.0 rebuilt the full `.sln` in Debug
-  and Release; the current Release rebuild includes WorkBuddy and the shared reader library.
+  and Release; the current Release rebuild includes Antigravity and dsh and the shared reader library.
   Its project evaluation selected SDK 8.0.302, `net8.0` and C# 12.
-- The .NET 8 CLI built Release and passed all 123 tests, including compressed-reader
+- The .NET 8 CLI built Release and passed all 177 tests, including compressed-reader
   and reasoning-summary fixtures, automatic startup, UI binding, collapsed detail
   visibility, expansion state across paging and stale-result isolation. These checks do not
   certify the Avalonia IDE previewer or hosted CI. WorkBuddy fixtures additionally
@@ -27,13 +27,46 @@ Verified on Windows x64, 2026-12-04:
 
 | Adapter | Registration | Record read | Files | Native import | Native continuation |
 | --- | --- | --- | --- | --- | --- |
-| Codex | Present | Experimental local JSONL / JSONL.ZST | Selected current bytes + recognized embedded attachments | Experimental; app-server connection and native-history checks, no version whitelist | Not verified |
-| WorkBuddy | Present | Experimental SQLite index + JSONL | Selected current bytes; related raw history retained | Experimental schema-compatible import; native reader checked on 5.11.3, other versions reported as unverified | Not verified |
-| dsh | Present | Not implemented | Not implemented | Not implemented | Not verified |
+| Codex | Present | Local JSONL / JSONL.ZST | Selected current bytes + recognized embedded attachments | App-server connection and native-history checks, no version whitelist | Not verified |
+| WorkBuddy | Present | SQLite index + JSONL | Selected current bytes; related raw history retained | Schema-compatible import; native reader checked on 5.11.3 and 5.12.3, other versions reported as unverified | Not verified |
+| Antigravity | Present | SQLite / legacy protobuf via installed native service | Selected current bytes, inline media and brain artifacts | Offline SQLite + protobuf summary registration; schema/protocol checks, native 2.35.2 evidence | Not verified |
+| dsh | Present | JSONL v0–v4 / Zstandard | Selected current bytes + recognized content-addressed/embedded attachments | JSONL v4 + workspace registry v2; no application-version whitelist | Not verified |
 
 Future entries must record source version, target version, OS, backend/schema
 fingerprint, fixture revision, conversions and native validation date. Keep archive
 integrity, presentation fidelity and continuation validation separate.
+
+## Antigravity addition, 2026-12-04
+
+Windows x64, installed desktop 2.35.2. Synthetic C# SQLite/protobuf histories were read
+through the bundled native language server in an isolated file-token-storage profile.
+Preflight and full import verify kind/order/body, terminal steps, idle state, title and
+workspace. A fresh native process listed a production import through the actual sidebar
+stream (`JetboxSubscribeToSummaries`) before loading it; all four steps subsequently
+read correctly. The loaded-trajectory diagnostics RPC is not a sidebar enumeration test.
+Both SQLite summaries and the protobuf summary cache are maintained. Import requires
+the target application to be closed to avoid overwriting offline index changes.
+
+Source scanning and previews also succeeded for all 12 local records present during a
+manual read-only check; five previews reported display limits. No real content was
+committed, no model request was sent and no historical command was replayed. Native
+macOS/Linux, historical versions, full GUI behavior and continuation remain unverified.
+Unknown app versions are accepted when protocol/storage checks pass, not whitelisted.
+The automated synthetic matrix covers all nine directions among Codex, WorkBuddy and
+Antigravity, including typed histories, files, duplicate imports and re-export. See
+[format, isolation, registration and limits](adapters/antigravity.md).
+
+Production C# package/import/re-export checks also passed Antigravity → Codex →
+Antigravity and Antigravity → WorkBuddy → Antigravity using isolated synthetic stores.
+Entry kinds, bodies, tool labels and selected artifact bytes matched. Codex registration
+used its installed native app-server; Antigravity validated each candidate with its
+installed service. A separate fresh process using WorkBuddy 5.12.3's installed
+`LocalConversationHistorySource` read the Antigravity import as one native reasoning
+block and one completed archive-only tool card, with no pending tools, duplicate tool
+text in replies or open turns. This verifies the history reader, not the full WorkBuddy
+UI or continuation. The 143-test suite and VS2022 full-solution Release build passed.
+
+## Earlier adapter checks
 
 Manual read-only check on 2026-12-02, Windows x64: detected 42 distinct sessions
 (38 active, four archived) from 55 physical files, including 45 compressed files.
@@ -143,3 +176,65 @@ ordinary messages, closed requests and no pending calls. Automated tests cover r
 source IDs, opaque failure/unknown text, parent/result pairing, no invented command
 arguments, lossless re-export and upgrade from both older conversion revisions. This
 certifies generic native history projection, not every specialized tool UI or continuation.
+
+## dsh addition, 2026-12-04
+
+Windows x64, installed DeepSeek Harness Desktop 0.2.2-rc.5, Session format v4,
+JSONL/Zstandard backend and workspace JSON unit v2. The installed first-party
+format catalog accepted synthetic typed histories. Production C# imports were
+then checked in a fresh process using the actual JSONL persistence backend and
+workspace registry, configured only against isolated synthetic stores. All six
+expected sessions were returned by both native lists; every history had separate
+reasoning, one correctly paired tool result, and closed steps/turns. No model was
+called or historical tool executed. The first Zstandard frame contains only the
+header, as required by native listing; a successful exit with zero results is not
+counted as verification.
+
+Production package/import/re-export checks passed dsh → Codex → dsh,
+dsh → WorkBuddy → dsh, dsh → Antigravity → dsh and dsh → dsh, with matching
+reasoning/tool kinds, original tool bodies/labels and selected artifact bytes.
+Codex used its installed app-server for registration and native typed-history
+verification. WorkBuddy 5.12.3's installed history reader separately confirmed
+native reasoning, a completed archive-only tool card, no pending calls and no
+duplicated tool text. Antigravity's installed native service reported 2.38.0 and
+validated imported typed histories; this extends history-read evidence beyond the
+2.35.2 check above, not the full GUI lifecycle certification.
+
+The full synthetic suite passed **167 tests**, including all **16 migration
+directions**. dsh-specific tests cover unknown app versions, unsupported storage
+formats, closed-app requirements, archived/subagent selection, generation precedence,
+legacy packed reasoning/text, failed-attempt reasoning, reused tool IDs, damaged
+logs, complete capture beyond preview limits, attachment paths, cancellation,
+identity collisions and concurrent registry changes. VS2022 MSBuild built the full
+solution in Release with the .NET 8 baseline. Automated tests never read real agent
+homes. During this initial adapter validation, the local dsh session inspected
+manually contained only a header; no real conversation was used as a fixture or modified.
+
+Compatibility is based on format/schema rather than an application-version gate.
+Close Desktop and CLI before import; custom CLI processes cannot all be detected.
+General historical-version support, non-JSONL/custom roots configured through
+plugins, native macOS/Linux operation, full graphical presentation and model
+continuation remain unverified. See [dsh adapter](adapters/dsh.md).
+
+## dsh empty-reasoning correction, 2026-12-04
+
+dsh can persist an empty reasoning block before its final answer. WorkBuddy's
+preview projects such a block as a missing-summary notice, so strict import
+read-back correctly rejected a text mismatch. dsh capture now omits only empty or
+whitespace-only reasoning placeholders. Its source-owned import normalizer applies
+the same correction to existing packages before fingerprinting. Original archives,
+nonempty summaries and tool records remain intact; no WorkBuddy validation was relaxed.
+
+All **177 synthetic tests** passed, including the **16-direction** migration matrix
+and new regressions for empty/whitespace blocks, old dsh packages into all four
+targets, preserved failed receipts, deduplication and re-export. VS2022 MSBuild
+built the solution in Debug with no warnings or errors.
+
+Separately, the user-reported archived record was manually reproduced in an ignored
+isolated store: the old conversion failed at history item 23, and the corrected
+import completed. WorkBuddy **5.12.3**'s installed first-party history reader
+confirmed matching nonempty reasoning/tool bodies, the final answer, completed
+turns and no pending tools. Reimport skipped the duplicate. Hash checks confirmed
+the original recovery files and failed receipt were unchanged. No real conversation
+data was added to automated tests or repository fixtures. GUI presentation and
+model continuation were not exercised in this diagnostic.

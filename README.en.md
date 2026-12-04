@@ -5,14 +5,15 @@
 A local desktop tool for moving selected agent conversations and their files between
 computers and agents. Built with **.NET 8 and Avalonia** for **Visual Studio 2022**.
 
-**Status: experimental Codex and WorkBuddy browsing and offline transfer.** Startup automatically scans
-Codex; selecting WorkBuddy automatically scans that source. Search, message/tool
+**Current source: Codex, WorkBuddy, Antigravity and dsh browsing and offline transfer.** Startup automatically scans
+Codex; selecting another source automatically scans it. Search, message/tool
 previews and file-reference status are available. Codex also supports archives and
-Zstandard-compressed sessions. dsh remains a skeleton adapter. `.agentpack` export/import
+Zstandard-compressed sessions. dsh reads JSONL/Zstandard histories and the workspace registry. `.agentpack` export/import
 and both same-agent and cross-agent writes are implemented. Codex checks its installed
 app-server connection and verifies imported history through native reads. WorkBuddy uses
-schema compatibility checks. Both report versions without an exact-version whitelist;
-WorkBuddy native reads were verified on Windows 5.11.3. Continued
+schema compatibility checks. Antigravity validates isolated native reads and compatible
+storage. All four report versions without an exact-version whitelist;
+WorkBuddy native reads were verified on Windows with 5.11.3 and 5.12.3; see the [compatibility record](docs/compatibility.md) for scope. Continued
 model execution and the full desktop experience are not certified. See [transfer details](docs/transfer.md).
 
 No directory selection or account login is needed for the default workflow. The
@@ -30,6 +31,18 @@ with JSONL bodies. Deleted sessions and nested subagent logs are excluded; comma
 and matching results share a collapsible entry. Missing/unreadable indices trigger
 an explicit file-only fallback. See [WorkBuddy format and limits](docs/adapters/workbuddy.md).
 
+Antigravity scans both `~/.gemini/antigravity` and `~/.gemini/antigravity-ide` and reads
+SQLite/legacy protobuf histories through the installed native service in an isolated
+temporary profile. Display reasoning, tool history, inline media and brain artifacts
+are supported. Close Antigravity before importing, then reopen it afterwards. Native
+Windows 2.35.2 was checked; see [Antigravity format and limits](docs/adapters/antigravity.md).
+
+dsh scans `DSH_HOME` or `~/.dsh` for JSONL/Zstandard histories, pairing tool calls
+with results and retaining separate reasoning and selected attachments. Imports register
+a new session and workspace membership. Close dsh before importing and reopen afterwards.
+Windows Desktop 0.2.2-rc.5 native history and workspace listings were checked; compatibility
+uses storage formats rather than an app-version whitelist. See [dsh details](docs/adapters/dsh.md).
+
 ## Screenshot
 
 ![AgentRecordBridge conversation browser with collapsed reasoning and tool history](docs/images/app-preview.zh-CN.png)
@@ -45,7 +58,7 @@ The actual Avalonia interface rendered with synthetic demonstration records; no 
 4. Select a target agent and workspace, review the plan, and import as a new record.
 
 The importing computer does not need the source agent. No separate WorkBuddy import
-wizard is necessary; restart WorkBuddy after writing to refresh its list. Both targets
+wizard is necessary; restart WorkBuddy after writing to refresh its list. All four targets
 preserve display reasoning summaries as native reasoning items and tools as terminal native
 history cards containing the original display text, without replaying commands or inferring
 missing arguments/status. Original records remain archived. Files are
@@ -57,6 +70,7 @@ Archive completeness, target presentation and continuation are separate outcomes
 Get the Windows x64 portable ZIP from [GitHub Releases](https://github.com/whx/AgentRecordBridge/releases).
 Extract the complete archive and run `AgentRecordBridge.Desktop.exe`. The package
 includes the .NET runtime. The first release, `v0.1.0`, is a prerelease.
+Antigravity and dsh support are currently in source; the published `v0.1.0` ZIP does not include it.
 See [cloud builds and release steps](docs/releasing.md).
 
 ## Run locally
@@ -97,7 +111,7 @@ source on Linux and macOS; this does not certify native agent compatibility ther
 ## Architecture
 
 Ten production projects separate the UI, model, contracts, orchestration, package
-format, infrastructure, shared reader utilities and three adapters. Concrete adapters are registered only
+format, infrastructure, shared reader utilities and four adapters. Concrete adapters are registered only
 in the desktop composition root. New agents implement the same contracts rather
 than adding converters for every pair of agents.
 

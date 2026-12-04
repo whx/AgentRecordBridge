@@ -30,7 +30,8 @@ internal sealed class JsonlFile : IDisposable
         try
         {
             // Bound both compressed input and expanded output, and never write a decompressed sibling.
-            var compressed = path.EndsWith(".jsonl.zst", StringComparison.OrdinalIgnoreCase);
+            var compressed = path.EndsWith(".jsonl.zst", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".jsonl.zstd", StringComparison.OrdinalIgnoreCase);
             var physicalBound = compressed ? MaxSnapshotBytes : maximumBytes;
             _physicalLimit = OriginalLength > physicalBound;
             pipeline = new PrefixStream(_file, Math.Min(OriginalLength, physicalBound), false, token);

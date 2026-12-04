@@ -44,6 +44,16 @@ than hidden in a source/target special case.
   observed SQLite/JSONL shapes; this remains an internal, version-specific format.
 - dsh: official `deepseek-ai/deepseek-harness` JSONL persistence and version catalog;
   account for Zstandard framing and backend selection.
+- Antigravity: installed first-party generated descriptors and native language-server
+  reads in an isolated profile. Check storage schema and protocol capabilities, not
+  exact versions. Verify the actual `JetboxSubscribeToSummaries` sidebar stream on
+  restart; `GetAllCascadeTrajectories` reports resident trajectories, not the sidebar.
+  Keep credential storage isolated and update both summary indexes when writing offline.
 
 Each implementation must distinguish registration metadata from actual installation
 detection and exact-version operational capabilities.
+
+Current dsh evidence: [dsh format and native checks](dsh.md) records the installed
+0.2.2-rc.5 JSONL v4/workspace v2 layout, checksummed header-frame requirement and
+cold native persistence/workspace enumeration. Conversion remains C#; first-party
+JavaScript was used only in an ignored isolated diagnostic harness, not shipped.

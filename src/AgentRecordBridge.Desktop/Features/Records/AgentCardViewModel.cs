@@ -11,7 +11,7 @@ public sealed class AgentCardViewModel(AgentDescriptor descriptor)
     public string StatusText => descriptor.Maturity switch
     {
         AdapterMaturity.Planned => "待接入",
-        AdapterMaturity.Experimental => "实验性",
+        AdapterMaturity.Experimental => "已接入",
         AdapterMaturity.Verified => "已验证版本",
         _ => "未知状态",
     };

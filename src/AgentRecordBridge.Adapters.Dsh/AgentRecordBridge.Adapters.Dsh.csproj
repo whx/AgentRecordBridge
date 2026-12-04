@@ -2,5 +2,8 @@
   <ItemGroup>
     <ProjectReference Include="../AgentRecordBridge.Domain/AgentRecordBridge.Domain.csproj" />
     <ProjectReference Include="../AgentRecordBridge.Abstractions/AgentRecordBridge.Abstractions.csproj" />
+    <ProjectReference Include="../AgentRecordBridge.AdapterSupport/AgentRecordBridge.AdapterSupport.csproj" />
+    <PackageReference Include="ZstdSharp.Port" />
+    <InternalsVisibleTo Include="AgentRecordBridge.Tests" />
   </ItemGroup>
 </Project>

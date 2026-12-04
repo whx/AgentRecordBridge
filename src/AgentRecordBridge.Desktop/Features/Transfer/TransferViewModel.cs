@@ -76,10 +76,10 @@ public sealed class TransferViewModel : ObservableObject, IDisposable
         Summary = $"{records.Count} 条会话 · {records.Sum(r => r.Entries.Count)} 条历史事件 · {records.Sum(r => r.Assets.Count(a => a.Blob is not null))} 个随包文件";
         Details = string.Join("\n", records.Select(r => $"• {r.Title}（{r.AgentId}）")) +
             "\n\n所有文件校验通过。将创建新会话和独立恢复目录；同一恢复位置内重复导入相同内容会跳过。\n" +
-            "导入 Codex 或 WorkBuddy 时，思考摘要和工具记录保留为原生思考项、历史工具卡片。附件列为恢复路径，原始记录另存 archive。\n" +
+            "导入支持的目标软件时，思考摘要和工具记录保留为原生思考项、历史工具卡片。附件列为恢复路径，原始记录另存 archive。\n" +
             "历史工具卡片保留原文，不重新执行，也不猜测参数和执行状态。用原包重新导入会创建新版会话，旧导入不会被覆盖。工程与运行环境不自动恢复。\n" +
             $"有 {records.Sum(r => r.Assets.Count(a => a.Blob is null))} 个引用未携带文件，详情保留在记录清单。\n" +
-            "WorkBuddy 导入后需重启刷新；Codex 由本机 app-server 注册并读取验证。当前仍属实验性迁移，未验证发送新消息后的续聊行为。";
+            "WorkBuddy 导入后需重启刷新；Antigravity 和 dsh 请先退出再导入，完成后重新打开；Codex 由本机 app-server 注册并读取验证。尚未验证发送新消息后的续聊行为。";
         _ready = true;
         Status = "选择目标软件和文件恢复位置，然后开始导入。";
     });

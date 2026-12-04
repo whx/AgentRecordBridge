@@ -1,6 +1,6 @@
 # WorkBuddy local reader
 
-Status: experimental browsing, export and readable-history import. Windows x64 is
+Status: browsing, export and readable-history import implemented. Windows x64 is
 the manually checked platform. Native continuation and restoration of historical
 file versions as a runnable project are not certified.
 

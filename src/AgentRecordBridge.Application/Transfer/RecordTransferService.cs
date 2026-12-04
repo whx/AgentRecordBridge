@@ -64,7 +64,7 @@ public sealed class RecordTransferService(IEnumerable<IAgentAdapter> adapters)
             // Fingerprint the corrected entries so old visible imports are not incorrectly skipped.
             var history = record.Entries;
             if (_adapters.TryGetValue(record.AgentId, out var sourceAdapter) && sourceAdapter is IRecordHistoryNormalizer normalizer)
-                history = history.Select(normalizer.NormalizeHistoryEntry).ToArray();
+                history = history.Select(normalizer.NormalizeHistoryEntry).OfType<RecordEntry>().ToArray();
             var fingerprint = Fingerprint(record with { Entries = history }, target.AgentId, target.Root, target.ConversionRevision);
             var workspace = Path.Combine(restoreRoot, "record-" + fingerprint[..24]);
             var receiptPath = Path.Combine(workspace, "import-receipt.json");

@@ -1,6 +1,6 @@
 # Codex local reader
 
-Status: experimental browsing, complete bounded export and readable-history import.
+Status: browsing, complete bounded export and readable-history import implemented.
 Windows x64 is the manually checked platform. Native continuation is not certified.
 The preview behavior below remains bounded; export is a separate capture path.
 
@@ -128,7 +128,7 @@ Paired inert function-call/output response entries preserve context; all turns a
 The reader recognizes our namespaced archive marker to recover the original label/body on
 re-export, without exposing synthetic metadata or duplicating response rows.
 
-The writer uses the installed app-server's experimental `thread/resume(path)`
+The writer uses the installed app-server's `thread/resume(path)`
 registration, sets the name and verifies `thread/read` item count, type, order, body and
 completed turn status. Manual verification on 2026-12-03 independently listed and read
 synthetic imports in a fresh native process, with reasoning/tool items distinct from replies.

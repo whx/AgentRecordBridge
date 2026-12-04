@@ -2,6 +2,7 @@ using AgentRecordBridge.Abstractions.Agents;
 using AgentRecordBridge.Adapters.Codex;
 using AgentRecordBridge.Adapters.Dsh;
 using AgentRecordBridge.Adapters.WorkBuddy;
+using AgentRecordBridge.Adapters.Antigravity;
 using AgentRecordBridge.Application.Agents;
 using AgentRecordBridge.Application.Records;
 using AgentRecordBridge.Application.Transfer;
@@ -18,6 +19,7 @@ public static class Bootstrapper
         var services = new ServiceCollection();
         services.AddSingleton<IAgentAdapter, CodexAdapter>();
         services.AddSingleton<IAgentAdapter, WorkBuddyAdapter>();
+        services.AddSingleton<IAgentAdapter, AntigravityAdapter>();
         services.AddSingleton<IAgentAdapter, DshAdapter>();
         services.AddSingleton<AgentCatalog>();
         services.AddSingleton<RecordBrowser>();

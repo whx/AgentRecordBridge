@@ -1,6 +1,6 @@
 # AgentRecordBridge package v1
 
-Status: implemented experimental format. Format version is independent of app and adapter versions.
+Status: implemented. Format version is independent of app and adapter versions.
 The C# wire DTOs live in Packaging/Wire/V1Wire.cs; Domain models are mapped explicitly.
 
 ## Container and integrity

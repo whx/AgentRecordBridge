@@ -14,9 +14,10 @@ public sealed class DependencyRulesTests
         ["AdapterSupport"] = ["Domain"],
         ["Adapters.Codex"] = ["Domain", "Abstractions", "AdapterSupport"],
         ["Adapters.WorkBuddy"] = ["Domain", "Abstractions", "AdapterSupport"],
-        ["Adapters.Dsh"] = ["Domain", "Abstractions"],
+        ["Adapters.Antigravity"] = ["Domain", "Abstractions", "AdapterSupport"],
+        ["Adapters.Dsh"] = ["Domain", "Abstractions", "AdapterSupport"],
         ["Desktop"] = ["Domain", "Abstractions", "Application", "Packaging", "Infrastructure",
-            "Adapters.Codex", "Adapters.WorkBuddy", "Adapters.Dsh"],
+            "Adapters.Codex", "Adapters.WorkBuddy", "Adapters.Antigravity", "Adapters.Dsh"],
     };
 
     [Fact]

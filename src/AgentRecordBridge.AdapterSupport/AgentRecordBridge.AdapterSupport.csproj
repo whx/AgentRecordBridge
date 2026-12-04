@@ -4,5 +4,7 @@
     <PackageReference Include="ZstdSharp.Port" />
     <InternalsVisibleTo Include="AgentRecordBridge.Adapters.Codex" />
     <InternalsVisibleTo Include="AgentRecordBridge.Adapters.WorkBuddy" />
+    <InternalsVisibleTo Include="AgentRecordBridge.Adapters.Antigravity" />
+    <InternalsVisibleTo Include="AgentRecordBridge.Adapters.Dsh" />
   </ItemGroup>
 </Project>

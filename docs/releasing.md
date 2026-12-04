@@ -2,8 +2,8 @@
 
 Application versions are defined in `Directory.Build.props`; `.agentpack` format
 versions remain independent. The first binary release is `v0.1.0`, marked as a
-GitHub prerelease. Use patch versions for fixes and minor versions for new features
-while the application is experimental. Do not label an unverified migration as stable.
+GitHub prerelease. Use patch versions for fixes and minor versions for new features.
+Document verified migration scope and remaining limitations for each release.
 
 ## Cloud builds
 

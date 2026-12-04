@@ -16,7 +16,8 @@ target adapter plans and executes a version-aware native import.
 | AdapterSupport | Domain |
 | Adapters.Codex | Domain, Abstractions, AdapterSupport |
 | Adapters.WorkBuddy | Domain, Abstractions, AdapterSupport |
-| Adapters.Dsh | Domain, Abstractions |
+| Adapters.Antigravity | Domain, Abstractions, AdapterSupport |
+| Adapters.Dsh | Domain, Abstractions, AdapterSupport |
 | Desktop | Application and the projects needed by its composition root |
 
 Domain has no package dependencies or I/O. Adapters do not reference each other or
@@ -30,7 +31,9 @@ Architecture tests enforce the project graph and the desktop feature boundary.
 `IAgentRecordReader` contract. `AgentCatalog` validates IDs; `RecordBrowser` routes
 read requests through those contracts without agent-name conditionals. Codex
 implements automatic home detection, JSONL/Zstandard listing and bounded previews.
-WorkBuddy uses its SQLite index and JSONL bodies. dsh remains registration-only.
+WorkBuddy uses its SQLite index and JSONL bodies. Antigravity scans SQLite/protobuf
+stores and reads complete snapshots through an isolated first-party native service.
+dsh reads JSONL/Zstandard generations and atomically registers new histories in the workspace JSON index.
 AdapterSupport shares bounded streaming and file-reference classification; it
 depends only on Domain and contains no agent-specific registration or UI. SQLite
 schema knowledge stays inside WorkBuddy. Source capabilities control archive filtering.
@@ -42,9 +45,9 @@ implements v1 ZIP validation and content-addressed blobs; its dedicated `Wire/V1
 DTOs isolate stable enum strings and property names from Domain changes. Infrastructure
 remains an extension boundary. Display previews never serve as export snapshots.
 
-Both import adapters write a readable conversion, including same-agent imports.
+All import adapters write a readable conversion, including same-agent imports.
 Application preserves entry kinds through path mapping; each adapter selects a verified
-native representation. Both Codex and WorkBuddy preserve reasoning summaries
+native representation. Codex, WorkBuddy, Antigravity and dsh preserve reasoning summaries
 as native reasoning items and tool display records as terminal generic history cards.
 Every future target must declare its verified `NativeHistorySupport`; the default is
 none. Before creating any restore directory or receipt, Application checks all package
@@ -52,6 +55,17 @@ entries against that declaration. Unsupported reasoning/tools reject the import 
 of silently becoming assistant messages. This applies to same-agent imports too.
 Adapters must test preservation across import/re-export and validate closed native turns.
 Their source text remains opaque; missing argument/output boundaries are not inferred.
+Antigravity writes SQLite protobuf steps, annotations and both native summary indexes.
+Its reader verifies the installed service's file-token-storage isolation before requests;
+it never copies login state or calls model/tool execution methods. The offline target
+guard prevents a running native service from overwriting the new summary cache. The
+original cache bytes and unknown fields are retained. See [adapter details](../adapters/antigravity.md).
+dsh writes native JSONL v4 events with typed reasoning and closed generic tool lifecycles.
+Checksummed Zstandard header/body frames remain separate for native header-only listing.
+The new session directory is published exclusively, then its validated workspace registry
+is atomically replaced after a concurrent-change check. Existing record data is preserved.
+The installed Desktop's package metadata reports format/version without executing vendor
+code in the production application. See [dsh adapter details](../adapters/dsh.md).
 Target conversion revisions are included in
 deduplication and receipts so improved projections do not silently reuse old imports.
 Original sources remain in the bundle and destination archive. Codex registers via
@@ -63,10 +77,12 @@ WorkBuddy validates the new history and index before committing. Its typed write
 the known format's capabilities; a compatible schema does not certify a new native UI version.
 See [current behavior and recovery limits](../transfer.md).
 
-`IRecordHistoryNormalizer` optionally lets the source adapter correct display wrappers in
+`IRecordHistoryNormalizer` optionally lets the source adapter correct display projections in
 older packages without requiring the source installation. Application invokes this pure
 projection through the contract, before fingerprinting/path mapping; it does not branch on
-agent names. WorkBuddy uses it for recognized user-context envelopes. Archive bytes and
+agent names. WorkBuddy uses it for recognized user-context envelopes; dsh returns null
+only for empty/whitespace reasoning placeholders. Nonempty summaries keep their type,
+text and identity. Archive bytes and
 `archive/record.json` retain the original package entries. Corrected display entries affect
 deduplication so an earlier uncorrected import can coexist with a newly corrected one.
 

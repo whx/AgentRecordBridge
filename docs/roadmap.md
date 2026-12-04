@@ -1,10 +1,10 @@
 # Implementation milestones
 
-Current increment: Codex and WorkBuddy discovery, preview, offline packages and
-experimental imports in all four directions. Complete capture is distinct from
-paged previews; files are selected current snapshots. Version gates, durable
-receipts and integrity checks are implemented. Automatic recovery/undo, dsh,
-native desktop presentation and continuation acceptance remain open.
+Current increment: Codex, WorkBuddy, Antigravity and dsh discovery, preview, offline
+packages and imports in all 16 directions. Complete capture is distinct from
+paged previews; files are selected current snapshots. Schema/protocol checks,
+durable receipts and integrity checks are implemented. Automatic recovery/undo,
+full native desktop presentation and continuation acceptance remain open.
 
 | Phase | Deliverable | Exit condition |
 | --- | --- | --- |
