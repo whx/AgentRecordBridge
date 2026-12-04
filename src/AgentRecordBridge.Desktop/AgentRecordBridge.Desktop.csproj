@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AgentRecordBridge.Application/AgentRecordBridge.Application.csproj" />
+    <ProjectReference Include="../AgentRecordBridge.Domain/AgentRecordBridge.Domain.csproj" />
+    <ProjectReference Include="../AgentRecordBridge.Abstractions/AgentRecordBridge.Abstractions.csproj" />
+    <ProjectReference Include="../AgentRecordBridge.Packaging/AgentRecordBridge.Packaging.csproj" />
+    <ProjectReference Include="../AgentRecordBridge.Infrastructure/AgentRecordBridge.Infrastructure.csproj" />
+    <ProjectReference Include="../AgentRecordBridge.Adapters.Codex/AgentRecordBridge.Adapters.Codex.csproj" />
+    <ProjectReference Include="../AgentRecordBridge.Adapters.WorkBuddy/AgentRecordBridge.Adapters.WorkBuddy.csproj" />
+    <ProjectReference Include="../AgentRecordBridge.Adapters.Dsh/AgentRecordBridge.Adapters.Dsh.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentrecordbridge:agentpack:v1:record",
+  "title": "AgentRecordBridge record v1",
+  "type": "object",
+  "required": [
+    "key",
+    "agentId",
+    "nativeId",
+    "title",
+    "originalWorkspace",
+    "producerVersion",
+    "entries",
+    "assets",
+    "sources",
+    "notices"
+  ],
+  "properties": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{32}$"
+    },
+    "agentId": {
+      "type": "string"
+    },
+    "nativeId": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 10000
+    },
+    "originalWorkspace": {
+      "type": "string"
+    },
+    "producerVersion": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "assets": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/asset"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/notice"
+      }
+    }
+  },
+  "$defs": {
+    "blob": {
+      "type": "object",
+      "required": [
+        "hash",
+        "length"
+      ],
+      "properties": {
+        "hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1073741824
+        }
+      },
+      "additionalProperties": true
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "text",
+        "sourceLine"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "user",
+            "assistant",
+            "tool",
+            "compaction",
+            "reasoning"
+          ]
+        },
+        "timestamp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "label": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "sourceLine": {
+          "type": "integer"
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": [
+        "originalPath",
+        "name",
+        "kind",
+        "status"
+      ],
+      "properties": {
+        "originalPath": {
+          "type": "string"
+        },
+        "sourcePath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "attachment",
+            "changedFile",
+            "messageLink"
+          ]
+        },
+        "status": {
+          "type": "string"
+        },
+        "blob": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blob"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "name",
+        "blob"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "blob": {
+          "$ref": "#/$defs/blob"
+        }
+      }
+    },
+    "notice": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

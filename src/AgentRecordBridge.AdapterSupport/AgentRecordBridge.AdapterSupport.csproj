@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../AgentRecordBridge.Domain/AgentRecordBridge.Domain.csproj" />
+    <PackageReference Include="ZstdSharp.Port" />
+    <InternalsVisibleTo Include="AgentRecordBridge.Adapters.Codex" />
+    <InternalsVisibleTo Include="AgentRecordBridge.Adapters.WorkBuddy" />
+  </ItemGroup>
+</Project>

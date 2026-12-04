@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentrecordbridge:agentpack:v1:manifest",
+  "title": "AgentRecordBridge package manifest v1",
+  "type": "object",
+  "required": [
+    "formatVersion",
+    "packageId",
+    "createdAt",
+    "records",
+    "blobs"
+  ],
+  "properties": {
+    "formatVersion": {
+      "const": 1
+    },
+    "packageId": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{32}$"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "requiredFeatures": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "maxItems": 0,
+      "items": {
+        "type": "string"
+      }
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/blob"
+      }
+    },
+    "blobs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20000,
+      "items": {
+        "$ref": "#/$defs/blob"
+      }
+    }
+  },
+  "$defs": {
+    "blob": {
+      "type": "object",
+      "required": [
+        "hash",
+        "length"
+      ],
+      "properties": {
+        "hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1073741824
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

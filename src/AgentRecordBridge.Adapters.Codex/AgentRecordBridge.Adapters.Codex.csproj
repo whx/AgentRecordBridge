@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../AgentRecordBridge.AdapterSupport/AgentRecordBridge.AdapterSupport.csproj" />
+    <ProjectReference Include="../AgentRecordBridge.Domain/AgentRecordBridge.Domain.csproj" />
+    <ProjectReference Include="../AgentRecordBridge.Abstractions/AgentRecordBridge.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

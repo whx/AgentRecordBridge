@@ -1,0 +1,58 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AgentRecordBridge.Desktop.Features.Transfer"
+        x:Class="AgentRecordBridge.Desktop.Views.TransferWindow" x:DataType="vm:TransferViewModel"
+        Title="{Binding Title}" Width="820" Height="700" MinWidth="700" MinHeight="580"
+        WindowStartupLocation="CenterOwner" Background="#F5F7FB">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="24" RowSpacing="16">
+    <StackPanel Spacing="8">
+      <TextBlock Text="{Binding Title}" FontSize="23" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Foreground="#475569" />
+    </StackPanel>
+    <Grid Grid.Row="1">
+      <Grid IsVisible="{Binding IsExport}" RowDefinitions="Auto,*" RowSpacing="12">
+        <TextBlock Text="{Binding Details}" TextWrapping="Wrap" FontSize="12" Foreground="#475569" MaxHeight="120" />
+        <ListBox Grid.Row="1" ItemsSource="{Binding Files}" IsEnabled="{Binding CanEdit}" Background="White"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ExportFileChoice">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="4,8">
+                <CheckBox IsChecked="{Binding Included}" IsEnabled="{Binding CanInclude}" VerticalAlignment="Top" />
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Text="{Binding Path}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Status}" FontSize="12" Foreground="#64748B" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+      <ScrollViewer IsVisible="{Binding IsImport}" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="12">
+          <Border Background="White" Padding="14" CornerRadius="6">
+            <TextBlock Text="{Binding Details}" TextWrapping="Wrap" FontSize="12" Foreground="#475569" />
+          </Border>
+          <TextBlock Text="导入到" FontWeight="SemiBold" />
+          <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding TargetId}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch" />
+          <TextBlock Text="文件恢复位置（每条记录建立独立子目录）" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsEnabled="{Binding CanEdit}">
+            <TextBox Text="{Binding RestoreRoot}" />
+            <Button Grid.Column="1" Content="浏览…" Click="BrowseClicked" />
+          </Grid>
+          <Expander Header="高级：目标软件数据目录" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+            <TextBox Text="{Binding TargetRoot}" IsEnabled="{Binding CanEdit}" />
+          </Expander>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+    <StackPanel Grid.Row="2" Spacing="10">
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="4" />
+      <SelectableTextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="12" MaxHeight="100" />
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+        <Button Content="取消操作" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
+        <Button Content="关闭" Click="CloseClicked" IsEnabled="{Binding CanClose}" />
+        <Button Content="{Binding PrimaryText}" Click="ProceedClicked" IsEnabled="{Binding CanProceed}" />
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</Window>
