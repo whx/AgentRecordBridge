@@ -1,0 +1,50 @@
+{
+  "retrievedOn": "2026-12-04",
+  "notes": "Upstream license snapshots supplement the notices copied from restored NuGet packages. MicroCom and SQLitePCLRaw do not declare source commits in their package metadata; their snapshots are pinned to the upstream commits in these URLs.",
+  "sources": [
+    {
+      "file": "Avalonia.LICENSE.md",
+      "url": "https://raw.githubusercontent.com/AvaloniaUI/Avalonia/03bd7e694d8ae1247663b8a9a36f536f785c2bd3/licence.md"
+    },
+    {
+      "file": "Avalonia.NOTICE.md",
+      "url": "https://raw.githubusercontent.com/AvaloniaUI/Avalonia/03bd7e694d8ae1247663b8a9a36f536f785c2bd3/NOTICE.md"
+    },
+    {
+      "file": "Avalonia.BuildServices.LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/AvaloniaUI/Avalonia.BuildServices/777f975b0a0cecf0311273711d56697212c558c0/LICENSE"
+    },
+    {
+      "file": "MicroCom.LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/kekekeks/MicroCom/cd2fa3c89525fbe7b46bd13f9ec8c77bd829e815/LICENSE"
+    },
+    {
+      "file": "EFCore.LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/dotnet/efcore/2bf10b8fd0e8df9bdacecf4afa0fbe4494c5149e/LICENSE.txt"
+    },
+    {
+      "file": "DotNet.LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/dotnet/dotnet/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7/LICENSE.TXT"
+    },
+    {
+      "file": "SQLitePCLRaw.LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/ericsink/SQLitePCL.raw/9803da04f9ab2167740369947bebd2ef79d3cc73/LICENSE.TXT"
+    },
+    {
+      "file": "SQLitePCLRaw.NOTICE.txt",
+      "url": "https://raw.githubusercontent.com/ericsink/SQLitePCL.raw/9803da04f9ab2167740369947bebd2ef79d3cc73/NOTICE.TXT"
+    },
+    {
+      "file": "Tmds.DBus.LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/tmds/Tmds.DBus/8cb04f66c330b64244e996ff68f685f27f7381a0/COPYING"
+    },
+    {
+      "file": "ZstdSharp.LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/oleg-st/ZstdSharp/a241a74ab821c7d28fca8a04ec8e3aa0d397bad5/LICENSE"
+    },
+    {
+      "file": "Zstandard.LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/meta/zstd/v1.6.0/LICENSE"
+    }
+  ]
+}

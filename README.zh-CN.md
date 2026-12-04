@@ -14,6 +14,12 @@ Codex 检查本机 app-server 连接并在写入后核验原生历史；WorkBudd
 WorkBuddy `5.11.3` 已通过 Windows 原生读取验证，其他版本会提示验证状态。
 未验证发送新消息后的续聊行为。详见[操作说明与限制](docs/transfer.md)。
 
+## 下载运行
+
+在 [GitHub Releases](https://github.com/whx/AgentRecordBridge/releases) 下载 Windows x64 ZIP，
+完整解压后运行 `AgentRecordBridge.Desktop.exe`，无需安装 .NET 或 Visual Studio。
+首版 `v0.1.0` 标记为预发布。构建和发布均在 GitHub Actions 上完成，详见[发布流程](docs/releasing.md)。
+
 ## 试用本机记录
 
 1. 启动应用，等待自动扫描，无需选择目录或登录账号。
@@ -80,7 +86,7 @@ pwsh -File eng/build.ps1 -Task Run
 首次运行需要从 NuGet 还原依赖。首发目标为 Windows x64。
 
 当前选择 .NET 8 是为了兼容 VS2022。它已于 2026 年 11 月 10 日结束官方支持，
-正式公开发布前需要重新评估运行时版本，详见[兼容性决策](docs/adr/0002-vs2022-compatibility.md)。
+首个预览版保留这一基线，后续需要升级运行时，详见[兼容性决策](docs/adr/0002-vs2022-compatibility.md)。
 
 ## 文档
 

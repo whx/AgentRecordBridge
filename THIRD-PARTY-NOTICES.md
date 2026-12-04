@@ -1,7 +1,9 @@
 # Third-party dependency inventory
 
-This is an initial inventory, not the final redistributable license notice bundle.
-Review direct and transitive licenses before releasing packaged binaries.
+This is the source dependency inventory. Binary packages also contain a `licenses/`
+directory with notices from the restored NuGet packages and .NET runtime pack,
+upstream license snapshots, and an exact dependency inventory. Snapshot sources
+are recorded in [licenses/sources.json](licenses/sources.json).
 
 | Dependency | Upstream |
 | --- | --- |

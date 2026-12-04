@@ -46,6 +46,13 @@ missing arguments/status. Original records remain archived. Files are
 current snapshots restored under a new folder, not a reconstructed runnable project.
 Archive completeness, target presentation and continuation are separate outcomes.
 
+## Download
+
+Get the Windows x64 portable ZIP from [GitHub Releases](https://github.com/whx/AgentRecordBridge/releases).
+Extract the complete archive and run `AgentRecordBridge.Desktop.exe`. The package
+includes the .NET runtime. The first release, `v0.1.0`, is a prerelease.
+See [cloud builds and release steps](docs/releasing.md).
+
 ## Run locally
 
 Open `AgentRecordBridge.sln` with Visual Studio 2022 **17.10 or newer**, with the
@@ -75,7 +82,7 @@ an old local installation cannot override `global.json`. Visual Studio needs a
 system SDK; installing into `.tools/` alone does not configure the IDE.
 
 The .NET 8 target is an explicit VS2022 compatibility choice. It reached end of
-support on November 10, 2026; reassess the runtime before a public release.
+support on November 10, 2026; the first prerelease retains this baseline pending a runtime upgrade.
 See [the compatibility decision](docs/adr/0002-vs2022-compatibility.md).
 
 The first desktop release targets Windows x64. The CI definition also checks the
