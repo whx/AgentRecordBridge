@@ -5,7 +5,7 @@
 在 **Codex、WorkBuddy、Antigravity 与 dsh** 之间迁移选定的工作记录、思考摘要、工具历史和文件。
 支持离线导出：在家打包，拷到公司，再导入到目标软件。
 
-[下载 Windows x64 预览版](https://github.com/whx/AgentRecordBridge/releases/tag/v0.1.0) · [操作说明](docs/transfer.md) · [发布记录](https://github.com/whx/AgentRecordBridge/releases)
+[下载 Windows x64 v0.2.0](https://github.com/whx/AgentRecordBridge/releases/tag/v0.2.0) · [操作说明](docs/transfer.md) · [发布记录](https://github.com/whx/AgentRecordBridge/releases)
 
 ## 运行截图
 
@@ -28,8 +28,8 @@ WorkBuddy `5.11.3`、`5.12.3` 已通过 Windows 原生读取验证；具体范�
 
 在 [GitHub Releases](https://github.com/whx/AgentRecordBridge/releases) 下载 Windows x64 ZIP，
 完整解压后运行 `AgentRecordBridge.Desktop.exe`，无需安装 .NET 或 Visual Studio。
-首版 `v0.1.0` 标记为预发布。构建和发布均在 GitHub Actions 上完成，详见[发布流程](docs/releasing.md)。
-Antigravity 和 dsh 接入目前在源码中，已发布的 `v0.1.0` ZIP 尚不包含此功能。
+当前版本 `v0.2.0` 包含 Codex、WorkBuddy、Antigravity 和 dsh 支持，标记为预发布。
+构建和发布均在 GitHub Actions 上完成，详见[发布流程](docs/releasing.md)与[本版更新](docs/releases/v0.2.0.md)。
 
 ## 浏览本机记录
 

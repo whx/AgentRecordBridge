@@ -69,8 +69,8 @@ Archive completeness, target presentation and continuation are separate outcomes
 
 Get the Windows x64 portable ZIP from [GitHub Releases](https://github.com/whx/AgentRecordBridge/releases).
 Extract the complete archive and run `AgentRecordBridge.Desktop.exe`. The package
-includes the .NET runtime. The first release, `v0.1.0`, is a prerelease.
-Antigravity and dsh support are currently in source; the published `v0.1.0` ZIP does not include it.
+includes the .NET runtime. The current prerelease, [v0.2.0](https://github.com/whx/AgentRecordBridge/releases/tag/v0.2.0),
+includes Codex, WorkBuddy, Antigravity and dsh support.
 See [cloud builds and release steps](docs/releasing.md).
 
 ## Run locally

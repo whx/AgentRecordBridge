@@ -24,6 +24,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
 
     foreach ($required in @('AgentRecordBridge.Desktop.exe', 'AgentRecordBridge.Desktop.dll',
+        'AgentRecordBridge.Adapters.Codex.dll', 'AgentRecordBridge.Adapters.WorkBuddy.dll',
+        'AgentRecordBridge.Adapters.Antigravity.dll', 'AgentRecordBridge.Adapters.Dsh.dll',
         'coreclr.dll', 'hostfxr.dll', 'hostpolicy.dll', 'e_sqlite3.dll', 'libSkiaSharp.dll', 'libHarfBuzzSharp.dll')) {
         if (-not (Test-Path -LiteralPath (Join-Path $stage $required))) { throw "Missing runtime file: $required" }
     }
@@ -116,7 +118,7 @@ try {
     $previousEnvironment = @{}
     $smokeProcess = $null
     try {
-        foreach ($variable in @('CODEX_HOME', 'WORKBUDDY_CONFIG_DIR', 'CODEBUDDY_CONFIG_DIR')) {
+        foreach ($variable in @('CODEX_HOME', 'WORKBUDDY_CONFIG_DIR', 'CODEBUDDY_CONFIG_DIR', 'ANTIGRAVITY_DATA_DIR', 'DSH_HOME')) {
             $previousEnvironment[$variable] = [Environment]::GetEnvironmentVariable($variable, 'Process')
             [Environment]::SetEnvironmentVariable($variable, (Join-Path $smokeRoot $variable), 'Process')
         }
